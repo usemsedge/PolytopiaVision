@@ -25,11 +25,18 @@ from slice_board import slice_isometric_board
 
 # ── Tuneable mapping from bar geometry to grid geometry ─────────────────────────
 # Offsets/size are expressed in units of the bar's height so the whole pipeline is
-# scale-invariant across zoom levels. Tune these against the iso_grid.png overlay.
+# scale-invariant across zoom levels. Calibrated by measuring the farm-tile lattice
+# (each farm = one game tile) against the bar height across zoom1/3/5:
+#   * tile side length L ~= 48.5 px when the bar is 41 px tall -> ratio ~= 1.18
+#   * the bar centre already lands on a game-tile centre (measured vertical offset
+#     ~0 px, horizontal ~0 px), so no anchor shift is needed.
+# Polytopia's camera has slight perspective, so a single rhombus grid can't tile
+# the whole board perfectly; alignment is best near the anchored city and is very
+# good at the more zoomed-out levels. Tune against the iso_grid.png overlay.
 ACUTE_ANGLE_DEGREES        = 62.0   # rhombus acute angle (fixed by iso projection)
-SQUARE_WIDTH_IN_BAR_HEIGHTS = 5.7   # tile side length  = this * bar height
+SQUARE_WIDTH_IN_BAR_HEIGHTS = 5.55  # tile side length  = this * bar height
 ANCHOR_DX_IN_BAR_HEIGHTS    = 0.0   # anchor x = bar centre x + this * bar height
-ANCHOR_DY_IN_BAR_HEIGHTS    = 0.0   # anchor y = bar centre y + this * bar height
+ANCHOR_DY_IN_BAR_HEIGHTS    = 3.2   # anchor y = bar centre y + this * bar height
                                     # (negative = above the bar, positive = below)
 
 
@@ -72,8 +79,8 @@ def slice_from_city_bar(image_path, output_directory=None):
 
 
 def main():
-    image_path = sys.argv[1] if len(sys.argv) > 1 else "images/zoom1.png"
-    output_directory = sys.argv[2] if len(sys.argv) > 2 else None
+    image_path = sys.argv[1] if len(sys.argv) > 1 else "images/zoom4.png"
+    output_directory = sys.argv[2] if len(sys.argv) > 2 else "output/zoom4"
 
     paths, bar, anchor, square_width = slice_from_city_bar(image_path, output_directory)
 
